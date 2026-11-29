@@ -170,6 +170,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(overlayMenuItem)
         overlayItem = overlayMenuItem
 
+        let recreateItem = NSMenuItem(title: "Recreate floating strip", action: #selector(recreateOverlay), keyEquivalent: "")
+        recreateItem.target = self
+        menu.addItem(recreateItem)
+
         let loginMenuItem = NSMenuItem(title: "Launch at login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         loginMenuItem.target = self
         menu.addItem(loginMenuItem)
@@ -545,6 +549,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func refreshNow() {
         guard !switchGate.isBusy else { return }
         ThumbnailService.shared.invalidate()
+        refresh()
+    }
+
+    @objc private func recreateOverlay() {
+        guard !switchGate.isBusy, let old = overlay else { return }
+        let state = old.recoveryState
+        old.dispose()
+        setUpOverlay()
+        overlay.restore(state)
         refresh()
     }
 

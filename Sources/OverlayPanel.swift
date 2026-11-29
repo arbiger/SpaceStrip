@@ -18,6 +18,17 @@ final class OverlayController {
     private var visible = true
     private var suspended = false
     private var expectedProgrammaticOrigin: NSPoint?
+    private var moveObserver: NSObjectProtocol?
+
+    struct RecoveryState {
+        let frame: NSRect
+        let movedByUser: Bool
+        let visible: Bool
+    }
+
+    var recoveryState: RecoveryState {
+        RecoveryState(frame: panel.frame, movedByUser: movedByUser, visible: visible)
+    }
 
     /// Called when the strip's close button is clicked.
     var onClose: (() -> Void)?
@@ -50,7 +61,7 @@ final class OverlayController {
         stripView.onAdd = { [weak self] in self?.onAdd?() }
         panel.contentView = stripView
 
-        NotificationCenter.default.addObserver(
+        moveObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didMoveNotification,
             object: panel,
             queue: .main
@@ -64,6 +75,25 @@ final class OverlayController {
             }
             self.movedByUser = true
         }
+    }
+
+    deinit {
+        if let moveObserver { NotificationCenter.default.removeObserver(moveObserver) }
+    }
+
+    func restore(_ state: RecoveryState) {
+        movedByUser = state.movedByUser
+        visible = state.visible
+        expectedProgrammaticOrigin = state.frame.origin
+        panel.setFrame(state.frame, display: false)
+        DispatchQueue.main.async { [weak self] in self?.expectedProgrammaticOrigin = nil }
+    }
+
+    func dispose() {
+        if let moveObserver { NotificationCenter.default.removeObserver(moveObserver) }
+        moveObserver = nil
+        panel.orderOut(nil)
+        panel.close()
     }
 
     static func usableFrame(screenFrame: NSRect, visibleFrame: NSRect, menuHeight: CGFloat, safeTop: CGFloat) -> NSRect {

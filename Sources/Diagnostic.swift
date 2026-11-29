@@ -171,6 +171,20 @@ enum Diagnostic {
             }
         }
         let addClickPasses = adds == 1
+        let recoveryState = OverlayController.RecoveryState(
+            frame: NSRect(x: 120, y: 140, width: 268, height: 48), movedByUser: true, visible: false
+        )
+        let recoveryMenu = NSMenu()
+        var original: OverlayController? = OverlayController(menu: recoveryMenu) { _ in }
+        weak var releasedOriginal = original
+        original?.dispose()
+        original = nil
+        let replacement = OverlayController(menu: recoveryMenu) { _ in }
+        replacement.restore(recoveryState)
+        let restored = replacement.recoveryState
+        let recoveryPasses = releasedOriginal == nil && restored.frame == recoveryState.frame
+            && restored.movedByUser && !restored.visible
+        replacement.dispose()
         let captureSourcePasses = ThumbnailService.source(
             hasScreenRecordingAccess: true,
             windowID: 123,
@@ -210,9 +224,10 @@ enum Diagnostic {
         print("switching mode selection: \(modePasses ? "PASS" : "FAIL")")
         print("tile geometry: \(geometryPasses ? "PASS" : "FAIL")")
         print("add double-click: \(addClickPasses ? "PASS" : "FAIL")")
+        print("recovery state and observer cleanup: \(recoveryPasses ? "PASS" : "FAIL")")
         print("snapshot permission and fallback: \(captureSourcePasses ? "PASS" : "FAIL")")
         print("live Mission Control switching is not run by --selftest")
-        return gatePasses && hoverPasses && suppressionPasses && resetPasses && mappingPasses && visibilityPasses && creationMappingPasses && compositionPasses && shortcutPasses && modePasses && geometryPasses && addClickPasses && captureSourcePasses
+        return gatePasses && hoverPasses && suppressionPasses && resetPasses && mappingPasses && visibilityPasses && creationMappingPasses && compositionPasses && shortcutPasses && modePasses && geometryPasses && addClickPasses && recoveryPasses && captureSourcePasses
     }
 
     /// Writes the menu bar icon to a PNG so it can be looked at.
