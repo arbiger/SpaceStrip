@@ -4,7 +4,12 @@ SpaceStrip is a macOS menu bar utility for selecting virtual desktops and fullsc
 
 ## Download
 
-On Apple silicon Macs, download **SpaceStrip-macOS.zip** from [GitHub Releases](https://github.com/arbiger/SpaceStrip/releases/latest), unzip it, and move **SpaceStrip.app** to Applications. The download is ad-hoc signed and is not Apple-notarized.
+For Apple silicon Macs running macOS 14 or later.
+
+1. Download **SpaceStrip-macOS.zip** from [GitHub Releases](https://github.com/arbiger/SpaceStrip/releases/latest), unzip it, and drag **SpaceStrip.app** to **Applications**.
+2. Open SpaceStrip from Applications. This free build is ad-hoc signed and has no Apple notarization. If macOS says the developer cannot be verified or Apple cannot check the app for malicious software, dismiss the alert.
+3. If you trust the download, open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway** for SpaceStrip. Confirm when prompted. If the alert says the app is damaged or will damage your computer, stop and check the [Apple guidance](https://support.apple.com/en-us/102445).
+4. Look for SpaceStrip in the menu bar. Grant **Accessibility** to switch Spaces. **Screen Recording** is optional for screenshot tiles.
 
 ## Status and requirements
 
